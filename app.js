@@ -370,6 +370,20 @@ function speechListen(){
   recog=attempt;q.error=null;speechBusy=true;save();attempt.start();
  }catch{recog?.abort();finish();M.speechFailure(x,'unavailable');save();render()}
 }
+// The explicit skip button is intended only for an active voice task.
+// V10 model.js (which a browser may still have cached) requires the fallback
+// flag before skipSpeech accepts; V11+ model.js permits the same action normally.
+function skipPronunciation(){
+ if(view!=='lesson'||x?.stage!=='speech'||x.reviewing)return;
+ const q=x.speechCurrent;if(!q||q.matched||q.skipped)return;
+ // Never skip a knowledge/deck task by mistake. Restore a missing task only
+ // when the current persisted deck position proves this exact speech target.
+ if(!x.task){const t=x.deck?.[x.deckIndex];if(t?.kind==='speech'&&t.id===q.id)x.task={...t}}
+ if(x.task?.kind!=='speech'||x.task.id!==q.id){toast('Не удалось продолжить. Открой урок ещё раз.');return}
+ stopMedia();M.speechFallback?.(x);
+ if(!M.skipSpeech(s,x)||!M.advanceSpeech(s,x)){save();render();toast('Не удалось пропустить произношение. Обнови страницу.');return}
+ save();render();window.scrollTo(0,0);
+}
 function flip(){const card=$('.flipcard');if(!card)return;cardFlipped=!cardFlipped;if(!single){if(x.reviewing)x.reviewFlipped=cardFlipped;else x.flipped=cardFlipped;save()}card.classList.toggle('turned',cardFlipped);card.querySelector('.front').inert=cardFlipped;card.querySelector('.backface').inert=!cardFlipped;
  setTimeout(()=>{if(!card.isConnected)return;const f=cardFlipped?card.querySelector('[data-a="audio"]'):card.querySelector('.front');f?.focus({preventScroll:true})},reduced()?0:620)}
 app.addEventListener('click',ev=>{const b=ev.target.closest('button[data-a]');if(!b||b.disabled||b.closest('[inert]'))return;const k=b.dataset.a,v=b.dataset.v;
@@ -395,7 +409,7 @@ app.addEventListener('click',ev=>{const b=ev.target.closest('button[data-a]');if
  case 'review':{const a=ids.filter(i=>M.stat(s,i).pending);if(!a.length)break;const key='review:-1';delete s.sessions[key];x=M.session(s,a,-1,'review');M.next(s,x,ids);single=null;save();route('lesson');break}
  case 'speechListen':speechListen();break;
  case 'speechFinishInput':recog?.finishInput();break;
- case 'skipSpeech':if(M.skipSpeech(s,x)){stopMedia();M.advanceSpeech(s,x);save();render();window.scrollTo(0,0)}break;
+ case 'skipSpeech':skipPronunciation();break;
  case 'nextSpeech':if(M.advanceSpeech(s,x)){stopMedia();save();render();window.scrollTo(0,0)}break;
  case 'pickLetter':if(M.wordPick(x,+v)){save();render()}break;
  case 'unpickLetter':if(M.wordUnpick(x,+v)){save();render()}break;
