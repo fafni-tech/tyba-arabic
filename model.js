@@ -138,7 +138,7 @@ function recordSpeech(s,x,text,ok,reason){const q=x.speechCurrent;if(x.stage!=='
 }
 function speechFailure(x,error){const q=x.speechCurrent;if(x.stage!=='speech'||!q||q.matched||q.skipped)return false;q.error=String(error).slice(0,80);q.fallback=true;return true}
 function speechFallback(x){const q=x.speechCurrent;if(x.stage!=='speech'||!q||q.matched||q.skipped)return false;q.fallback=true;return true}
-function skipSpeech(s,x){const q=x.speechCurrent;if(x.stage!=='speech'||!q||q.matched||q.skipped||!q.fallback)return false;q.skipped=true;const v=s.speech[q.id]||={attempts:0,matches:0,skipped:0};v.skipped++;return true}
+function skipSpeech(s,x){const q=x.speechCurrent;if(x.stage!=='speech'||!q||q.matched||q.skipped)return false;q.skipped=true;const v=s.speech[q.id]||={attempts:0,matches:0,skipped:0};v.skipped++;return true}
 function advanceSpeech(s,x){const q=x.speechCurrent;if(x.stage!=='speech'||!q||!(q.matched||q.skipped))return false;if(q.matched)x.speechMatched++;else x.speechSkipped++;x.speechIndex++;return advanceDeck(s,x)}
 const api={KEY,fresh,state,persist,dateKey,noteDay,streak,stat,record,learned,unlocked,shuffle,mixed,balance,session,startTest,startPhraseTest,prepareDeck,next,answer,advance,phraseNext,phrasePick,phraseUnpick,checkPhrase,advancePhrase,wordNext,wordPick,wordUnpick,checkWord,advanceWord,speechNext,recordSpeech,speechFailure,speechFallback,skipSpeech,advanceSpeech};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.TybaModel=api

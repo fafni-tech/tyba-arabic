@@ -296,7 +296,7 @@ function wordBuilder(){
  return '<main class="screen lesson-screen"><div class="topline">'+back()+'<span>Практика · Сборка '+practiceStep()+'</span><span></span></div><div class="centerpage"><p class="kicker">Урок '+(x.lesson+1)+'</p><h1>Собери слово</h1>'+ar(item.ar,'word-question')+'<p class="subtle">Выбери отдельные буквы в правильном порядке, справа налево.</p><div class="spell word-spell" dir="rtl" aria-label="Собранное слово">'+(selected?ar(selected,'joined-word')+'<div class="selected-letters">'+q.picked.map((k,j)=>btn(ar(lm[q.bank[k]].ar),'unpickLetter','chip',j,correct)).join('')+'</div>':'<span class="subtle" dir="ltr">Здесь появится слово</span>')+'</div><div class="wordbank" dir="rtl">'+q.bank.map((id,k)=>btn(ar(lm[id].ar),'pickLetter','tile',k,q.picked.includes(k)||correct)).join('')+'</div>'+(q.checked!==null?'<p role="status" class="feedback '+(correct?'ok':'err')+'">'+(correct?'Верно! '+ar(item.ar):'Пока не так. Нажми на выбранную букву, чтобы вернуть её и изменить порядок.')+'</p>':'')+'</div><div class="actions practice-actions">'+btn('Повторить карточки','reviewLessonCards','textbtn')+(correct?btn('Далее','nextWordBuilt'):btn('Проверить','checkWord','primary','',q.picked.length!==item.letters.length||q.checked===false))+'</div></main>';
 }
 const speechAvailable=()=>window.isSecureContext&&typeof (window.SpeechRecognition||window.webkitSpeechRecognition)==='function';
-const speechErrors={'insecure':'Для микрофона открой страницу по HTTPS или localhost.','unsupported':'В этом браузере нет распознавания арабской речи. Попробуй открыть сайт в обычном Chrome.','not-allowed':'Доступ к микрофону не разрешён. Разреши микрофон в настройках сайта у адресной строки.','service-not-allowed':'Служба распознавания не разрешена этим браузером.','audio-capture':'Микрофон недоступен. Проверь, какой микрофон выбран, и не занят ли он другим звонком.','language-not-supported':'Браузер не поддерживает выбранный язык распознавания.','network':'Не удалось связаться со службой распознавания браузера. Проверь интернет.','no-speech':'Речь не распознана. Проверь микрофон и попробуй ещё раз.','nomatch':'Служба услышала звук, но не распознала текст. Попробуй ещё раз.','no-result':'Речь обнаружена, но текст не получен. Попробуй ещё раз.','timeout':'Распознавание не ответило вовремя. Попробуй ещё раз.','connect-timeout':'Не удалось подключиться к распознаванию вовремя. Проверь доступ к микрофону, интернет и попробуй открыть сайт в обычном Chrome.','connect-ended':'Распознавание завершилось до начала записи. Проверь микрофон и попробуй ещё раз.','result-timeout':'Распознавание не ответило вовремя после речи. Проверь интернет и попробуй ещё раз.','aborted':'Распознавание отменено браузером. Попробуй ещё раз.','interrupted':'Распознавание остановлено. Попробуй ещё раз, не переключая окно.','unavailable':'Не удалось запустить распознавание.','matcher':'Проверка текста недоступна.'};
+const speechErrors={'insecure':'Для микрофона открой страницу по HTTPS или localhost.','unsupported':'В этом браузере нет распознавания арабской речи. Попробуй Safari на iPhone или Chrome на компьютере.','not-allowed':'Доступ к микрофону не разрешён. Разреши микрофон в настройках сайта у адресной строки.','service-not-allowed':'Служба распознавания не разрешена этим браузером.','audio-capture':'Микрофон недоступен. Проверь, какой микрофон выбран, и не занят ли он другим звонком.','language-not-supported':'Браузер не поддерживает выбранный язык распознавания.','network':'Не удалось связаться со службой распознавания браузера. Проверь интернет.','no-speech':'Речь не распознана. Проверь микрофон и попробуй ещё раз.','nomatch':'Служба услышала звук, но не распознала текст. Попробуй ещё раз.','no-result':'Речь обнаружена, но текст не получен. Попробуй ещё раз.','unconfirmed-result':'Служба получила предварительный текст, но не завершила распознавание. Попробуй ещё раз.','timeout':'Распознавание не ответило вовремя. Попробуй ещё раз.','connect-timeout':'Не удалось подключиться к распознаванию вовремя. Проверь доступ к микрофону, интернет и попробуй Safari на iPhone или Chrome на компьютере.','connect-ended':'Распознавание завершилось до начала записи. Проверь микрофон и попробуй ещё раз.','result-timeout':'Распознавание не ответило вовремя после речи. Проверь интернет и попробуй ещё раз.','aborted':'Распознавание отменено браузером. Попробуй ещё раз.','interrupted':'Распознавание остановлено. Попробуй ещё раз, не переключая окно.','unavailable':'Не удалось запустить распознавание.','matcher':'Проверка текста недоступна.'};
 function speechScreen(){
  const q=M.speechNext(s,x);if(!q)return exerciseScreen();
  const kind=itemKind(q.id),item=itemMap(kind)[q.id],available=speechAvailable(),ready=q.matched||q.skipped;
@@ -305,11 +305,11 @@ function speechScreen(){
  let feedback='';
  if(q.matched)feedback='<div class="feedback ok" role="status">Распознанный текст совпал: '+ar(q.transcript)+'.</div>';
  else if(q.skipped)feedback='<div class="feedback" role="status">Задание пропущено. Голосовая проверка не засчитана.</div>';
- else if(speechBusy)feedback='<div class="feedback" role="status">'+(speechPhase==='connecting'?'Подключаю микрофон… Дождись начала записи.':speechPhase==='recognizing'?'Распознаю…':'Говори по-арабски.')+'</div>'+(speechPhase==='listening'?btn('Закончить запись','speechFinishInput','textbtn'):'');
- else if(q.error)feedback='<div class="feedback err" role="status">'+e(speechErrors[q.error]||'Не удалось распознать речь. Попробуй ещё раз.')+'</div>';
- else if(q.attempts)feedback='<div class="feedback err" role="status">Распознано: '+ar(q.transcript)+'. '+(q.reason==='symbol-only'?'Распознался только символ. Назови букву целиком.':'Это не совпало. Попробуй ещё раз.')+'</div>';
- const fallback=q.fallback&&q.error&&!ready&&!speechBusy?btn('Пропустить задание','skipSpeech','textbtn'):'';
- return '<main class="screen lesson-screen"><div class="topline">'+back()+'<span>Произношение · '+practiceStep()+'</span><span></span></div><div class="centerpage speech-practice"><p class="kicker">Практика вслух</p><h1>'+titleText+'</h1>'+ar(item.ar,kind==='letter'?'qglyph':'speech-target')+btn(icon(q.matched?'check':'mic')+' '+(q.matched?'Текст совпал':q.skipped?'Без проверки':speechBusy?(speechPhase==='connecting'?'Подключаю…':speechPhase==='recognizing'?'Распознаю…':'Слушаю…'):'Говорить'),'speechListen','primary speech-mic'+(q.matched?' confirmed':''),'',!available||ready||speechBusy)+feedback+'<p class="microcopy speech-privacy">Мы проверяем совпадение распознанного текста, а не точность произношения.</p><details class="microcopy speech-info"><summary>О микрофоне</summary><p>Служба распознавания браузера может обрабатывать голос.</p></details>'+fallback+'</div><div class="actions practice-actions">'+btn('Повторить карточки','reviewLessonCards','textbtn')+btn('Далее','nextSpeech','primary','',!ready)+'</div></main>';
+ else if(speechBusy)feedback='<div class="feedback" role="status">'+(speechPhase==='connecting'?'Подключаю микрофон… Дождись начала записи.':speechPhase==='recognizing'?'Распознаю…':'Говори по-арабски.')+'<div class="speech-interim"'+(speechInterim?'':' hidden')+'>Предварительно: '+ar(speechInterim)+'</div></div>'+(speechPhase==='listening'?btn('Закончить запись','speechFinishInput','textbtn'):'');
+ else if(q.error)feedback='<div class="feedback err" role="status">'+e(speechErrors[q.error]||'Не удалось распознать речь. Попробуй ещё раз.')+(speechLastPartial?'<div class="speech-interim">Предварительно: '+ar(speechLastPartial)+'</div>':'')+'</div>';
+ else if(q.attempts)feedback='<div class="feedback err" role="status">Распознано: '+ar(q.transcript)+'. '+(q.reason==='symbol-only'?'Распознался только символ. Назови букву целиком.':q.reason==='ambiguous'?'Служба не уверена в распознанном тексте. Повтори ещё раз.':'Это не совпало. Попробуй ещё раз.')+'</div>';
+ const fallback=!ready?btn('Пропустить произношение','skipSpeech','textbtn speech-skip'):'';
+ return '<main class="screen lesson-screen"><div class="topline">'+back()+'<span>Произношение · '+practiceStep()+'</span><span></span></div><div class="centerpage speech-practice"><p class="kicker">Практика вслух</p><h1>'+titleText+'</h1>'+ar(item.ar,kind==='letter'?'qglyph':'speech-target')+btn(icon(q.matched?'check':'mic')+' '+(q.matched?'Текст совпал':q.skipped?'Без проверки':speechBusy?(speechPhase==='connecting'?'Подключаю…':speechPhase==='recognizing'?'Распознаю…':'Слушаю…'):'Говорить'),'speechListen','primary speech-mic'+(q.matched?' confirmed':''),'',!available||ready||speechBusy)+feedback+fallback+'<p class="microcopy speech-privacy">Мы проверяем совпадение распознанного текста, а не точность произношения.</p><details class="microcopy speech-info"><summary>О микрофоне</summary><p>Служба распознавания браузера может обрабатывать голос.</p></details></div><div class="actions practice-actions">'+btn('Повторить карточки','reviewLessonCards','textbtn')+btn('Далее','nextSpeech','primary','',!ready)+'</div></main>';
 }
 function result(){
  const word=x.mode==='word',phrase=x.mode==='phrase',review=x.mode==='review';
@@ -339,12 +339,15 @@ function startLesson(i,mode){
  if(group.length!==(mode==='phrase'?2:mode==='word'?3:4))return;
  single=null;const old=s.sessions[mode+':'+i];if(old?.stage==='result')delete s.sessions[old.key];x=M.session(s,group.map(o=>o.id),i,mode);save();route('lesson')
 }
-function loadAudio(v){if(tone){tone.pause();tone=null}
+// Release the media element itself, not just its playback, before requesting
+// the microphone. In particular, lingering playback can compete for iOS audio.
+function releaseTone(){const a=tone;if(!a)return;tone=null;try{a.pause();a.removeAttribute('src');a.load()}catch{}}
+function loadAudio(v){releaseTone();
  const [kind,id]=v.split('/');const file='assets/audio/'+kind+'-'+id+'.mp3';
  if(!window.TYBA_AUDIO?.includes(file)){toast('Озвучка пока не добавлена.');return}
- tone=new Audio(file);tone.addEventListener('error',()=>toast('Не удалось открыть запись.'),{once:true});tone.play().catch(()=>toast('Не удалось воспроизвести запись.'))}
-let recog=null,speechBusy=false,speechPhase='';
-function stopMedia(){speechBusy=false;speechPhase='';if(tone){tone.pause();tone=null}if(recog){recog.abort();recog=null}}
+ const a=tone=new Audio(file);a.addEventListener('ended',()=>{if(tone===a)releaseTone()},{once:true});a.addEventListener('error',()=>{if(tone===a){releaseTone();toast('Не удалось открыть запись.')}},{once:true});a.play().catch(()=>{if(tone===a){releaseTone();toast('Не удалось воспроизвести запись.')}})}
+let recog=null,speechBusy=false,speechPhase='',speechInterim='',speechLastPartial='';
+function stopMedia(){speechBusy=false;speechPhase='';speechInterim='';speechLastPartial='';releaseTone();if(recog){recog.abort();recog=null}}
 function speechListen(){
  if(view!=='lesson'||x?.stage!=='speech'||x.reviewing||!x.speechCurrent||x.speechCurrent.matched||x.speechCurrent.skipped||speechBusy)return;
  if(!speechAvailable()){M.speechFailure(x,window.isSecureContext?'unsupported':'insecure');save();render();return}
@@ -352,16 +355,17 @@ function speechListen(){
  let r,attempt;
  try{r=new R()}catch{M.speechFailure(x,'unavailable');save();render();return}
  const live=()=>view==='lesson'&&x===session&&x.stage==='speech'&&x.speechCurrent===q&&!x.reviewing&&recog===attempt;
- const finish=()=>{if(recog===attempt)recog=null;speechBusy=false;speechPhase=''};
+ const finish=()=>{if(recog===attempt)recog=null;speechBusy=false;speechPhase='';speechInterim=''};
  try{
   attempt=window.TYBA_RECOGNITION.create(r,{
    onPhase:phase=>{if(!live())return;speechBusy=true;speechPhase=phase;render()},
-   onResult:text=>{
-    if(!live())return;finish();
-    try{const comparison=window.TYBA_SPEECH?.compare(itemMap(itemKind(q.id))[q.id],text);if(!comparison)M.speechFailure(x,'matcher');else if(comparison.status==='empty')M.speechFailure(x,'no-speech');else M.recordSpeech(s,x,text,comparison.matched===true,comparison.reason)}catch{M.speechFailure(x,'matcher')}
+   onInterim:text=>{if(!live())return;speechInterim=String(text).slice(0,180);const el=$('.speech-interim');if(el){el.hidden=false;el.innerHTML='Предварительно: '+ar(speechInterim)}},
+   onResult:(text,meta)=>{
+    if(!live())return;finish();speechLastPartial='';
+    try{const comparison=window.TYBA_SPEECH?.compareAlternatives(itemMap(itemKind(q.id))[q.id],text,meta?.alternatives);if(!comparison)M.speechFailure(x,'matcher');else if(comparison.status==='empty')M.speechFailure(x,'no-speech');else M.recordSpeech(s,x,text,comparison.matched===true,comparison.reason)}catch{M.speechFailure(x,'matcher')}
     save();render();
    },
-   onError:code=>{if(!live())return;finish();M.speechFailure(x,code);save();render()}
+   onError:(code,meta)=>{if(!live())return;speechLastPartial=String(meta?.partial||'').slice(0,180);finish();M.speechFailure(x,code);save();render()}
   });
   recog=attempt;q.error=null;speechBusy=true;save();attempt.start();
  }catch{recog?.abort();finish();M.speechFailure(x,'unavailable');save();render()}
@@ -391,7 +395,7 @@ app.addEventListener('click',ev=>{const b=ev.target.closest('button[data-a]');if
  case 'review':{const a=ids.filter(i=>M.stat(s,i).pending);if(!a.length)break;const key='review:-1';delete s.sessions[key];x=M.session(s,a,-1,'review');M.next(s,x,ids);single=null;save();route('lesson');break}
  case 'speechListen':speechListen();break;
  case 'speechFinishInput':recog?.finishInput();break;
- case 'skipSpeech':if(x?.speechCurrent?.error&&M.skipSpeech(s,x)){stopMedia();save();render()}break;
+ case 'skipSpeech':if(M.skipSpeech(s,x)){stopMedia();M.advanceSpeech(s,x);save();render();window.scrollTo(0,0)}break;
  case 'nextSpeech':if(M.advanceSpeech(s,x)){stopMedia();save();render();window.scrollTo(0,0)}break;
  case 'pickLetter':if(M.wordPick(x,+v)){save();render()}break;
  case 'unpickLetter':if(M.wordUnpick(x,+v)){save();render()}break;

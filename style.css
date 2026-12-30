@@ -118,3 +118,17 @@
 .mobile-production.still .mobile-art-final,.mobile-production.settled .mobile-art-final{opacity:1}
 .mobile-production.playing .mobile-art-grow,.mobile-production.holding .mobile-art-grow{opacity:1}
 @media(prefers-reduced-motion:reduce){.mobile-production .mobile-art-grow{display:none!important}.mobile-production .mobile-art-final{opacity:1}}
+
+/* Optional speech task only; intentionally quieter than the speaking button. */
+.speech-skip{color:var(--muted);text-decoration:none;min-height:44px;padding:8px 14px;margin:-2px 0;width:min(100%,250px);border:1px solid #acb3a68c;border-radius:99px;background:#19364270}.speech-skip:hover,.speech-skip:focus-visible{color:#efd1a6;border-color:#d4b98b}
+@media(max-width:799px) and (max-height:720px){
+ .lesson-screen:has(.speech-practice){padding-top:12px;padding-bottom:15px}
+ .speech-practice{min-height:0;gap:7px;padding-block:5px}
+ .speech-practice h1{font-size:26px}
+ .speech-practice .qglyph{font-size:74px;line-height:1.18}
+ .speech-practice .speech-target{line-height:1.28}
+ .speech-practice .speech-mic{min-height:50px}
+ .speech-practice .speech-privacy{max-width:39ch;font-size:13px;line-height:1.36}
+ .speech-practice .speech-info{margin-top:1px;padding-top:6px}
+}
+.speech-interim{margin-top:4px;font-size:.9em}.speech-interim[hidden]{display:none}

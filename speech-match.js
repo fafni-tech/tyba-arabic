@@ -63,5 +63,21 @@
     return { status: 'mismatch', matched: false, normalized, reason: 'different-text' };
   }
 
-  root.TYBA_SPEECH = Object.freeze({ normalize, compare });
+  // An N-best hypothesis is not an independently spoken alternative. The top
+  // candidate alone determines correctness; lower candidates only communicate
+  // uncertainty, and cannot override another recognized curriculum target.
+  function compareAlternatives(target, primary, alternatives = []) {
+    const result = compare(target, primary);
+    if (result.matched || result.status === 'empty') return result;
+    const found = lookup(target);
+    if (!found) return result;
+    const group = ({ letter: root.TYBA_DATA.letters, word: root.TYBA_DATA.words, phrase: root.TYBA_DATA.phrases })[found.kind];
+    const anotherKnown = group.some(item => item.id !== found.item.id && (compare(item, primary).matched || found.kind === 'letter' && compare(item, primary).reason === 'symbol-only'));
+    if (!anotherKnown && Array.isArray(alternatives) && alternatives.slice(1, 3).some(a => compare(target, a?.text).matched)) {
+      return { ...result, reason: 'ambiguous' };
+    }
+    return result;
+  }
+
+  root.TYBA_SPEECH = Object.freeze({ normalize, compare, compareAlternatives });
 })(typeof window !== 'undefined' ? window : globalThis);
